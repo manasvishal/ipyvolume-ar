@@ -4,11 +4,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Simple AR Test</title>
+    <title>Simple WebXR AR Demo</title>
     <style>
         body {
             margin: 0;
             overflow: hidden;
+            font-family: Arial, sans-serif;
         }
 
         #ar-button {
@@ -23,43 +24,45 @@
             border: none;
             border-radius: 4px;
             display: none;
+            z-index: 10;
         }
 
         #info {
             position: absolute;
             top: 10px;
+            left: 0;
             width: 100%;
             text-align: center;
-            color: black;
-            background: rgba(255, 255, 255, 0.7);
-            padding: 5px;
+            color: white;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 8px;
+            z-index: 10;
         }
     </style>
 </head>
 
 <body>
-    <div id="info">AR Test</div>
+    <div id="info">WebXR AR Demo</div>
     <button id="ar-button">Start AR</button>
 
-    <script src="/js/three.js"></script>
-    <!-- Add the WebXR polyfill for older THREE.js versions -->
-    <script src="https://cdn.jsdelivr.net/npm/webxr-polyfill@latest/build/webxr-polyfill.js"></script>
+    <!-- Use the latest version of THREE.js -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
     <script>
-        // Initialize WebXR polyfill
-        const polyfill = new WebXRPolyfill();
-
         // DOM elements
         const arButton = document.getElementById('ar-button');
         const info = document.getElementById('info');
 
-        // Scene setup
-        let scene, camera, renderer;
-        let session = null;
+        // Global variables
+        let container;
+        let camera, scene, renderer;
+        let controller;
+        let reticle;
+        let hitTestSource = null;
+        let hitTestSourceRequested = false;
+        let referenceSpace = null;
 
-        // Check WebXR support
+        // Check for WebXR support
         if ('xr' in navigator) {
-            info.textContent = 'WebXR API exists';
-
             navigator.xr.isSessionSupported('immersive-ar')
                 .then((supported) => {
                     if (supported) {
@@ -69,6 +72,9 @@
                     } else {
                         info.textContent = 'AR is NOT supported on this device/browser';
                     }
+                })
+                .catch(err => {
+                    info.textContent = 'Error checking AR support: ' + err;
                 });
         } else {
             info.textContent = 'WebXR is not available in this browser';
@@ -78,102 +84,204 @@
         init();
 
         function init() {
+            container = document.createElement('div');
+            document.body.appendChild(container);
+
+            // Create scene
             scene = new THREE.Scene();
 
+            // Create camera
             camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.01, 20);
 
-            // Add light
+            // Add lighting
             const light = new THREE.HemisphereLight(0xffffff, 0xbbbbff, 1);
             light.position.set(0.5, 1, 0.25);
             scene.add(light);
 
-            // Create a simple shape
-            const geometry = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+            // Add a simple 3D object - a colorful torus knot
+            const geometry = new THREE.TorusKnotGeometry(0.2, 0.05, 100, 16);
             const material = new THREE.MeshStandardMaterial({
-                color: 0x00ff00
+                color: 0x00ffff,
+                metalness: 0.7,
+                roughness: 0.3
             });
-            const cube = new THREE.Mesh(geometry, material);
-            cube.position.set(0, 0, -0.5);
-            scene.add(cube);
+            const torusKnot = new THREE.Mesh(geometry, material);
+            torusKnot.position.set(0, 0, -1);
+            scene.add(torusKnot);
+
+            // Create a reticle (position indicator)
+            const reticleGeometry = new THREE.RingGeometry(0.03, 0.04, 32);
+            reticleGeometry.rotateX(-Math.PI / 2);
+            const reticleMaterial = new THREE.MeshBasicMaterial({
+                color: 0xff0000
+            });
+            reticle = new THREE.Mesh(reticleGeometry, reticleMaterial);
+            reticle.matrixAutoUpdate = false;
+            reticle.visible = false;
+            scene.add(reticle);
 
             // Create renderer
-            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer = new THREE.WebGLRenderer({
+                antialias: true,
+                alpha: true
+            });
             renderer.setPixelRatio(window.devicePixelRatio);
             renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.xr.enabled = true;
+            container.appendChild(renderer.domElement);
 
-            // Check if WebXR is available in renderer
-            if (renderer.xr) {
-                renderer.xr.enabled = true;
-                info.textContent += " (WebXR available in renderer)";
-            } else {
-                info.textContent += " (WebXR NOT available in renderer)";
-            }
-
-            document.body.appendChild(renderer.domElement);
+            // Create controller for user interaction
+            controller = renderer.xr.getController(0);
+            controller.addEventListener('select', onSelect);
+            scene.add(controller);
 
             // Handle window resize
-            window.addEventListener('resize', onResize);
+            window.addEventListener('resize', onWindowResize);
 
-            // Show scene on page
-            animate();
+            // Start animation loop
+            renderer.setAnimationLoop(render);
         }
 
-        function onResize() {
+        function onWindowResize() {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
         }
 
-        function animate() {
-            requestAnimationFrame(animate);
-
-            // Animate the cube
-            const cube = scene.children[1];
-            if (cube) {
-                cube.rotation.x += 0.01;
-                cube.rotation.y += 0.02;
-            }
-
-            renderer.render(scene, camera);
-        }
-
         function startAR() {
-            info.textContent = 'Requesting AR session...';
+            try {
+                info.textContent = 'Requesting AR session...';
 
-            navigator.xr.requestSession('immersive-ar', {
-                requiredFeatures: ['local']
-            }).then(onSessionStarted).catch(err => {
-                info.textContent = 'Error starting AR: ' + err;
-            });
+                navigator.xr.requestSession('immersive-ar', {
+                    requiredFeatures: ['hit-test'],
+                    optionalFeatures: ['dom-overlay'],
+                    domOverlay: { root: document.body }
+                }).then(onSessionStarted)
+                    .catch(err => {
+                        // Try without hit-test if that failed
+                        info.textContent = 'Trying without hit-test: ' + err;
+
+                        navigator.xr.requestSession('immersive-ar', {
+                            optionalFeatures: ['dom-overlay'],
+                            domOverlay: { root: document.body }
+                        }).then(onSessionStarted)
+                            .catch(secondErr => {
+                                info.textContent = 'Error starting AR: ' + secondErr;
+                            });
+                    });
+            } catch (e) {
+                info.textContent = 'Error in startAR: ' + e;
+            }
         }
 
-        function onSessionStarted(xrSession) {
-            session = xrSession;
-            info.textContent = 'AR session started!';
-            arButton.style.display = 'none';
+        function onSessionStarted(session) {
+            try {
+                info.textContent = 'AR session started!';
+                arButton.style.display = 'none';
 
-            session.addEventListener('end', onSessionEnded);
+                session.addEventListener('end', onSessionEnded);
 
-            // Set up session with renderer if xr is available
-            if (renderer.xr) {
+                // Add session error handling
+                session.addEventListener('inputsourceschange', function (e) {
+                    info.textContent = 'Input sources changed';
+                });
+
+                session.addEventListener('visibilitychange', function (e) {
+                    info.textContent = 'Visibility: ' + session.visibilityState;
+                });
+
+                // Configure renderer with the session
                 renderer.xr.setReferenceSpaceType('local');
                 renderer.xr.setSession(session);
-                // Stop our regular animation loop
-                cancelAnimationFrame(animate);
-            } else {
-                // Fallback for older THREE.js without WebXR support
-                info.textContent = 'Renderer does not support WebXR. Please update THREE.js version.';
-                session.end();
+
+                // Create/reset session variables
+                hitTestSourceRequested = false;
+
+                // Log success
+                info.textContent = 'AR session running';
+            } catch (e) {
+                info.textContent = 'Error in onSessionStarted: ' + e;
             }
         }
 
         function onSessionEnded() {
             info.textContent = 'AR session ended';
             arButton.style.display = 'block';
-            session = null;
+            hitTestSourceRequested = false;
+            hitTestSource = null;
+        }
 
-            // Restart our regular animation loop
-            animate();
+        function onSelect() {
+            if (reticle.visible) {
+                // Create a new object at the reticle position
+                const geometry = new THREE.SphereGeometry(0.05, 32, 32);
+                const material = new THREE.MeshPhongMaterial({
+                    color: 0xffffff * Math.random()
+                });
+                const mesh = new THREE.Mesh(geometry, material);
+
+                // Position the object at the reticle
+                mesh.position.setFromMatrixPosition(reticle.matrix);
+
+                // Add to scene
+                scene.add(mesh);
+
+                info.textContent = 'Object placed!';
+            }
+        }
+
+        function render(timestamp, frame) {
+            if (frame) {
+                // Animate existing objects
+                scene.children.forEach(child => {
+                    if (child.isMesh && child !== reticle) {
+                        child.rotation.x += 0.01;
+                        child.rotation.y += 0.01;
+                    }
+                });
+
+                const session = renderer.xr.getSession();
+
+                if (session && hitTestSourceRequested === false) {
+                    session.requestReferenceSpace('viewer').then(function (referenceSpace) {
+                        session.requestHitTestSource({ space: referenceSpace })
+                            .then(function (source) {
+                                hitTestSource = source;
+                            })
+                            .catch(err => {
+                                info.textContent = 'Hit test error: ' + err;
+                                hitTestSourceRequested = false;
+                            });
+                    });
+
+                    session.requestReferenceSpace('local').then(function (space) {
+                        referenceSpace = space;
+                    });
+
+                    hitTestSourceRequested = true;
+                    info.textContent = 'Hit test requested';
+                }
+
+                if (hitTestSource && referenceSpace) {
+                    const hitTestResults = frame.getHitTestResults(hitTestSource);
+
+                    if (hitTestResults.length) {
+                        const hit = hitTestResults[0];
+                        const pose = hit.getPose(referenceSpace);
+
+                        if (pose) {
+                            reticle.visible = true;
+                            reticle.matrix.fromArray(pose.transform.matrix);
+                            info.textContent = 'Surface detected';
+                        }
+                    } else {
+                        reticle.visible = false;
+                        info.textContent = 'Move around to detect surfaces';
+                    }
+                }
+            }
+
+            renderer.render(scene, camera);
         }
     </script>
 </body>
