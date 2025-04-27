@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>WebXR AR Visualization</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+        }
+
+        #ar-button {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 16px 32px;
+            font-size: 18px;
+            background: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            display: none;
+            z-index: 10;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        #ar-button:hover {
+            background: #3367d6;
+        }
+
+        #info {
+            position: absolute;
+            top: 10px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: white;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            z-index: 10;
+            font-size: 16px;
+        }
+
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #333;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 80px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            z-index: 10;
+        }
+
+        .control-button {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="info">WebXR AR Visualization</div>
+    <div id="loading">Loading 3D visualization...</div>
+    <button id="ar-button">Start AR</button>
+
+    <div id="controls">
+        <button id="rotate-button" class="control-button">Toggle Rotation</button>
+        <button id="scale-up-button" class="control-button">Scale +</button>
+        <button id="scale-down-button" class="control-button">Scale -</button>
+    </div>
+
+    <!-- Use THREE.js from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+
+    <script>
+        // DOM elements
+        const arButton = document.getElementById('ar-button');
+        const info = document.getElementById('info');
+        const loading = document.getElementById('loading');
+        const rotateButton = document.getElementById('rotate-button');
+        const scaleUpButton = document.getElementById('scale-up-button');
+        const scaleDownButton = document.getElementById('scale-down-button');
+
+        // Global variables
+        let container;
+        let camera, scene, renderer;
+        let controller;
+        let visualizationGroup;
+        let isPresenting = false;
+
+        // Create test data - replace this with your real data from ipyvolume
+        const testData = [
+            {
+                type: 'sphere',
+                position: [0, 0, 0],
+                radius: 0.05,
+                color: 0xff0000
+            },
+            {
+                type: 'box',
+                position: [0.1, 0, 0],
+                size: [0.05, 0.05, 0.05],
+                color: 0x00ff00
+            },
+            {
+                type: 'torus',
+                position: [-0.1, 0, 0],
+                radius: 0.05,
+                tube: 0.02,
+                color: 0x0000ff
+            }
+        ];
+
+        // Check for WebXR support
+        if ('xr' in navigator) {
+            navigator.xr.isSessionSupported('immersive-ar')
+                .then((supported) => {
+                    if (supported) {
+                        info.textContent = 'AR is supported! Click button to start.';
+                        arButton.style.display = 'block';
+                        arButton.addEventListener('click', startAR);
+                    } else {
+                        info.textContent = 'AR is NOT supported on this device/browser';
+                        loading.textContent = 'Your device does not support WebXR AR';
+                    }
+                })
+                .catch(err => {
+                    info.textContent = 'Error checking AR support: ' + err;
+                    loading.textContent = 'Error: ' + err;
+                });
+        } else {
+            info.textContent = 'WebXR is not available in this browser';
+            loading.textContent = 'Your browser does not support WebXR';
+        }
+
+        // Initialize scene
+        init();
+
+        function init() {
+            // Create container
+            container = document.createElement('div');
+            document.body.appendChild(container);
+
+            // Create scene
+            scene = new THREE.Scene();
+
+            // Create camera
+            camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.01, 20);
+
+            // Add lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(0.5, 1, 0.5);
+            scene.add(directionalLight);
+
+            // Create container for visualization
+            visualizationGroup = new THREE.Group();
+            visualizationGroup.position.set(0, 0, -0.5); // Position in front of camera
+            visualizationGroup.scale.set(1, 1, 1);
+            visualizationGroup.userData.rotating = true;
+            scene.add(visualizationGroup);
+
+            // Load visualization data
+            loadVisualizationData();
+
+            // Create renderer
+            renderer = new THREE.WebGLRenderer({
+                antialias: true,
+                alpha: true
+            });
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.xr.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            // Create controller for interaction
+            controller = renderer.xr.getController(0);
+            controller.addEventListener('select', onSelect);
+            scene.add(controller);
+
+            // Add event listeners
+            window.addEventListener('resize', onWindowResize);
+            rotateButton.addEventListener('click', toggleRotation);
+            scaleUpButton.addEventListener('click', () => scaleModel(1.2));
+            scaleDownButton.addEventListener('click', () => scaleModel(0.8));
+
+            // Start animation loop
+            renderer.setAnimationLoop(render);
+
+            // Hide loading message
+            loading.style.display = 'none';
+        }
+
+        function loadVisualizationData() {
+            // In a real implementation, this would load data from ipyvolume
+            // For now, we'll create a simple test visualization
+
+            // Clear existing content
+            while (visualizationGroup.children.length > 0) {
+                visualizationGroup.remove(visualizationGroup.children[0]);
+            }
+
+            // Add test objects
+            testData.forEach(item => {
+                let geometry, material, mesh;
+
+                switch (item.type) {
+                    case 'sphere':
+                        geometry = new THREE.SphereGeometry(item.radius, 32, 16);
+                        break;
+                    case 'box':
+                        geometry = new THREE.BoxGeometry(item.size[0], item.size[1], item.size[2]);
+                        break;
+                    case 'torus':
+                        geometry = new THREE.TorusGeometry(item.radius, item.tube, 16, 32);
+                        break;
+                    default:
+                        geometry = new THREE.SphereGeometry(0.03, 16, 8);
+                }
+
+                material = new THREE.MeshStandardMaterial({
+                    color: item.color,
+                    metalness: 0.3,
+                    roughness: 0.4
+                });
+
+                mesh = new THREE.Mesh(geometry, material);
+                mesh.position.set(item.position[0], item.position[1], item.position[2]);
+
+                visualizationGroup.add(mesh);
+            });
+
+            // Add a central reference object (useful for orientation)
+            const sphereGeometry = new THREE.SphereGeometry(0.02, 32, 16);
+            const sphereMaterial = new THREE.MeshStandardMaterial({ color: 0xffff00 });
+            const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+            visualizationGroup.add(sphere);
+
+            // Add connecting lines
+            const lineMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 });
+
+            testData.forEach(item => {
+                const points = [
+                    new THREE.Vector3(0, 0, 0),
+                    new THREE.Vector3(item.position[0], item.position[1], item.position[2])
+                ];
+
+                const lineGeometry = new THREE.BufferGeometry().setFromPoints(points);
+                const line = new THREE.Line(lineGeometry, lineMaterial);
+                visualizationGroup.add(line);
+            });
+
+            // Create a simple coordinate system
+            const axisLength = 0.1;
+
+            // X-axis (red)
+            const xAxisGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0, 0),
+                new THREE.Vector3(axisLength, 0, 0)
+            ]);
+            const xAxisMaterial = new THREE.LineBasicMaterial({ color: 0xff0000 });
+            const xAxis = new THREE.Line(xAxisGeometry, xAxisMaterial);
+            visualizationGroup.add(xAxis);
+
+            // Y-axis (green)
+            const yAxisGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0, 0),
+                new THREE.Vector3(0, axisLength, 0)
+            ]);
+            const yAxisMaterial = new THREE.LineBasicMaterial({ color: 0x00ff00 });
+            const yAxis = new THREE.Line(yAxisGeometry, yAxisMaterial);
+            visualizationGroup.add(yAxis);
+
+            // Z-axis (blue)
+            const zAxisGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0, 0),
+                new THREE.Vector3(0, 0, axisLength)
+            ]);
+            const zAxisMaterial = new THREE.LineBasicMaterial({ color: 0x0000ff });
+            const zAxis = new THREE.Line(zAxisGeometry, zAxisMaterial);
+            visualizationGroup.add(zAxis);
+
+            info.textContent = `Loaded ${testData.length} objects`;
+        }
+
+        function onWindowResize() {
+            // Only resize if we're not in an XR session
+            if (!isPresenting) {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        }
+
+        function toggleRotation() {
+            visualizationGroup.userData.rotating = !visualizationGroup.userData.rotating;
+            info.textContent = visualizationGroup.userData.rotating ?
+                'Rotation enabled' : 'Rotation disabled';
+        }
+
+        function scaleModel(factor) {
+            visualizationGroup.scale.multiplyScalar(factor);
+            info.textContent = `Scale: ${visualizationGroup.scale.x.toFixed(2)}`;
+        }
+
+        function startAR() {
+            try {
+                info.textContent = 'Requesting AR session...';
+
+                navigator.xr.requestSession('immersive-ar', {
+                    optionalFeatures: ['dom-overlay'],
+                    domOverlay: { root: document.body }
+                }).then(onSessionStarted)
+                    .catch(err => {
+                        info.textContent = 'Error starting AR: ' + err;
+                        isPresenting = false;
+                    });
+            } catch (e) {
+                info.textContent = 'Error in startAR: ' + e;
+                isPresenting = false;
+            }
+        }
+
+        function onSessionStarted(session) {
+            try {
+                isPresenting = true;
+                info.textContent = 'AR session started!';
+                arButton.style.display = 'none';
+
+                // Show control buttons in AR
+                rotateButton.style.display = 'block';
+                scaleUpButton.style.display = 'block';
+                scaleDownButton.style.display = 'block';
+
+                session.addEventListener('end', onSessionEnded);
+
+                // Configure renderer with the session
+                renderer.xr.setReferenceSpaceType('local');
+                renderer.xr.setSession(session);
+
+                // Position the visualization group in front of the camera
+                visualizationGroup.position.set(0, 0, -0.5);
+
+                // Log success
+                info.textContent = 'Move your device to view the 3D model';
+            } catch (e) {
+                info.textContent = 'Error in onSessionStarted: ' + e;
+                isPresenting = false;
+            }
+        }
+
+        function onSessionEnded() {
+            isPresenting = false;
+            info.textContent = 'AR session ended';
+            arButton.style.display = 'block';
+
+            // Hide control buttons
+            rotateButton.style.display = 'none';
+            scaleUpButton.style.display = 'none';
+            scaleDownButton.style.display = 'none';
+        }
+
+        function onSelect() {
+            // Toggle rotation on selection (tap)
+            toggleRotation();
+        }
+
+        function render(timestamp, frame) {
+            // Animate the visualization
+            if (visualizationGroup.userData.rotating) {
+                visualizationGroup.rotation.y += 0.01;
+            }
+
+            renderer.render(scene, camera);
+        }
+    </script>
+</body>
+
+</html>

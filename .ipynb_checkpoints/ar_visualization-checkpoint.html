@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>IPyVolume Widget</title>
+    
+
+<script>
+require.config({
+  paths: {
+    bqplot: './js/bqplot',
+    'jupyter-threejs': './js/jupyter-threejs',
+    'ipyvolume': './js/ipyvolume',
+    '@jupyter-widgets/base': './js/jupyter-widgets-base',
+    '@jupyter-widgets/controls': './js/jupyter-widgets-controls'
+  },
+  shim: {
+    bqplot: {
+      exports: 'bqplot'
+    }
+  }
+});
+</script>
+</head>
+<body>
+
+
+<link href="js/font-awesome-4.7.0/css/font-awesome.min.css" rel="stylesheet">
+<script src="js/require.min.v2.3.4.js"  data-main='./js/' ></script>
+<script>
+    require.config({
+      map: {
+        '*': {
+          'ipyvolume': 'ipyvolume_v0.6.3',
+        }
+      }})
+</script>
+
+<script src="js/embed-amd_v0.20.1.js"></script>
+<script type="application/vnd.jupyter.widget-state+json">
+{
+  "version_major": 2,
+  "version_minor": 0,
+  "state": {
+    "43db025f33b14842b77d5fd6d8fd923e": {
+      "model_name": "FigureModel",
+      "model_module": "ipyvolume",
+      "model_module_version": "~0.6.3",
+      "state": {
+        "_dom_classes": [],
+        "_model_module": "ipyvolume",
+        "_model_module_version": "~0.6.3",
+        "_model_name": "FigureModel",
+        "_shaders": {},
+        "_view_count": null,
+        "_view_module": "ipyvolume",
+        "_view_module_version": "~0.6.3",
+        "_view_name": "FigureView",
+        "ambient_coefficient": 0.5,
+        "animation": 1000.0,
+        "animation_exponent": 1.0,
+        "box_center": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "box_size": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "camera": "IPY_MODEL_1cffce4c8226469c92b116a1adac0777",
+        "camera_center": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "camera_control": "trackball",
+        "camera_fov": 45.0,
+        "capture_fps": null,
+        "controls": null,
+        "cube_resolution": 512,
+        "diffuse_coefficient": 0.8,
+        "displayscale": 1.0,
+        "eye_separation": 6.4,
+        "height": 500,
+        "layout": "IPY_MODEL_8f327b78f6a640e998746e252b8812b5",
+        "lights": [],
+        "matrix_projection": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "matrix_world": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "meshes": [],
+        "mouse_mode": "normal",
+        "orientation_control": false,
+        "panorama_mode": "no",
+        "pixel_ratio": null,
+        "popup_debouce": 100,
+        "render_continuous": false,
+        "scales": {
+          "x": "IPY_MODEL_534d5909abc94a1a9b3fb044c5a4520e",
+          "y": "IPY_MODEL_fe46f4495cd645ad9817f2c56a17bf9a",
+          "z": "IPY_MODEL_d749fa7c747749b289eba9ba53dc072b"
+        },
+        "scatters": [],
+        "scene": "IPY_MODEL_3ac03a4f72a64cb7a5280cdc3ff409ea",
+        "selection_mode": "replace",
+        "selector": "lasso",
+        "show": "render",
+        "slice_x": 0.0,
+        "slice_y": 0.0,
+        "slice_z": 0.0,
+        "specular_coefficient": 0.5,
+        "specular_exponent": 5.0,
+        "stereo": false,
+        "style": {
+          "axes": {
+            "visible": true,
+            "label": {
+              "color": "black"
+            },
+            "ticklabel": {
+              "color": "black"
+            },
+            "color": "black"
+          },
+          "box": {
+            "visible": true
+          },
+          "background-color": "white"
+        },
+        "volumes": [],
+        "width": 400,
+        "xlabel": "x",
+        "ylabel": "y",
+        "zlabel": "z"
+      }
+    },
+    "1cffce4c8226469c92b116a1adac0777": {
+      "model_name": "PerspectiveCameraModel",
+      "model_module": "jupyter-threejs",
+      "model_module_version": "^2.4.1",
+      "state": {
+        "_model_module": "jupyter-threejs",
+        "_model_module_version": "^2.4.1",
+        "_model_name": "PerspectiveCameraModel",
+        "_view_count": null,
+        "_view_module": null,
+        "_view_module_version": "",
+        "_view_name": null,
+        "aspect": 1.0,
+        "castShadow": false,
+        "children": [],
+        "far": 2000.0,
+        "focus": 10.0,
+        "fov": 45.0,
+        "frustumCulled": true,
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "matrixAutoUpdate": true,
+        "matrixWorld": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "matrixWorldInverse": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "matrixWorldNeedsUpdate": false,
+        "modelViewMatrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "name": "",
+        "near": 0.1,
+        "normalMatrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "position": [
+          0.0,
+          0.0,
+          2.0
+        ],
+        "projectionMatrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "quaternion": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "receiveShadow": false,
+        "renderOrder": 0,
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          "XYZ"
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "PerspectiveCamera",
+        "up": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "visible": true,
+        "zoom": 1.0
+      }
+    },
+    "8f327b78f6a640e998746e252b8812b5": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "1.2.0",
+      "state": {
+        "_model_module": "@jupyter-widgets/base",
+        "_model_module_version": "1.2.0",
+        "_model_name": "LayoutModel",
+        "_view_count": null,
+        "_view_module": "@jupyter-widgets/base",
+        "_view_module_version": "1.2.0",
+        "_view_name": "LayoutView",
+        "align_content": null,
+        "align_items": null,
+        "align_self": null,
+        "border": null,
+        "bottom": null,
+        "display": null,
+        "flex": null,
+        "flex_flow": null,
+        "grid_area": null,
+        "grid_auto_columns": null,
+        "grid_auto_flow": null,
+        "grid_auto_rows": null,
+        "grid_column": null,
+        "grid_gap": null,
+        "grid_row": null,
+        "grid_template_areas": null,
+        "grid_template_columns": null,
+        "grid_template_rows": null,
+        "height": null,
+        "justify_content": null,
+        "justify_items": null,
+        "left": null,
+        "margin": null,
+        "max_height": null,
+        "max_width": null,
+        "min_height": null,
+        "min_width": null,
+        "object_fit": null,
+        "object_position": null,
+        "order": null,
+        "overflow": null,
+        "overflow_x": null,
+        "overflow_y": null,
+        "padding": null,
+        "right": null,
+        "top": null,
+        "visibility": null,
+        "width": null
+      }
+    },
+    "534d5909abc94a1a9b3fb044c5a4520e": {
+      "model_name": "LinearScaleModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.5",
+      "state": {
+        "_model_module": "bqplot",
+        "_model_module_version": "^0.5",
+        "_model_name": "LinearScaleModel",
+        "_view_count": null,
+        "_view_module": "bqplot",
+        "_view_module_version": "^0.5",
+        "_view_name": "LinearScale",
+        "allow_padding": true,
+        "max": 1.0,
+        "mid_range": 0.8,
+        "min": 0.0,
+        "min_range": 0.6,
+        "reverse": false,
+        "stabilized": false
+      }
+    },
+    "fe46f4495cd645ad9817f2c56a17bf9a": {
+      "model_name": "LinearScaleModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.5",
+      "state": {
+        "_model_module": "bqplot",
+        "_model_module_version": "^0.5",
+        "_model_name": "LinearScaleModel",
+        "_view_count": null,
+        "_view_module": "bqplot",
+        "_view_module_version": "^0.5",
+        "_view_name": "LinearScale",
+        "allow_padding": true,
+        "max": 1.0,
+        "mid_range": 0.8,
+        "min": 0.0,
+        "min_range": 0.6,
+        "reverse": false,
+        "stabilized": false
+      }
+    },
+    "d749fa7c747749b289eba9ba53dc072b": {
+      "model_name": "LinearScaleModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.5",
+      "state": {
+        "_model_module": "bqplot",
+        "_model_module_version": "^0.5",
+        "_model_name": "LinearScaleModel",
+        "_view_count": null,
+        "_view_module": "bqplot",
+        "_view_module_version": "^0.5",
+        "_view_name": "LinearScale",
+        "allow_padding": true,
+        "max": 1.0,
+        "mid_range": 0.8,
+        "min": 0.0,
+        "min_range": 0.6,
+        "reverse": false,
+        "stabilized": false
+      }
+    },
+    "3ac03a4f72a64cb7a5280cdc3ff409ea": {
+      "model_name": "SceneModel",
+      "model_module": "jupyter-threejs",
+      "model_module_version": "^2.4.1",
+      "state": {
+        "_model_module": "jupyter-threejs",
+        "_model_module_version": "^2.4.1",
+        "_model_name": "SceneModel",
+        "_view_count": null,
+        "_view_module": null,
+        "_view_module_version": "",
+        "_view_name": null,
+        "autoUpdate": true,
+        "background": null,
+        "castShadow": false,
+        "children": [],
+        "fog": null,
+        "frustumCulled": true,
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "matrixAutoUpdate": true,
+        "matrixWorld": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "matrixWorldNeedsUpdate": false,
+        "modelViewMatrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "name": "",
+        "normalMatrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "overrideMaterial": null,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "receiveShadow": false,
+        "renderOrder": 0,
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          "XYZ"
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "Scene",
+        "up": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "visible": true
+      }
+    }
+  }
+}
+</script>
+<script type="application/vnd.jupyter.widget-view+json">
+{"version_major": 2, "version_minor": 0, "model_id": "43db025f33b14842b77d5fd6d8fd923e"}
+</script>
+
+        
+
+</body>
+</html>

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>WebXR AR BBH Visualization</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+        }
+
+        #ar-button {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 16px 32px;
+            font-size: 18px;
+            background: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            display: none;
+            z-index: 10;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        #ar-button:hover {
+            background: #3367d6;
+        }
+
+        #info {
+            position: absolute;
+            top: 10px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: white;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            z-index: 10;
+            font-size: 16px;
+        }
+
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #333;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 80px;
+            /* Adjust if needed */
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            /* Stack controls vertically */
+            align-items: center;
+            /* Center controls horizontally */
+            gap: 10px;
+            z-index: 10;
+        }
+
+        #time-slider {
+            width: 80%;
+            /* Adjust width */
+            max-width: 400px;
+            display: none;
+            /* Hide initially */
+            cursor: pointer;
+        }
+
+        .control-button {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            /* Hide initially */
+        }
+    </style>
+</head>
+
+<body>
+    <div id="info">WebXR AR Visualization</div>
+    <div id="loading">Loading 3D visualization...</div>
+    <button id="ar-button">Start AR</button>
+
+    <div id="controls">
+        <input type="range" id="time-slider" min="0" max="100" value="0">
+        <button id="play-pause-button" class="control-button">Play/Pause</button>
+        <button id="rotate-button" class="control-button">Toggle Rotation</button>
+        <button id="scale-up-button" class="control-button">Scale +</button>
+        <button id="scale-down-button" class="control-button">Scale -</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+
+    <script>
+        // Check if bbhData exists - Fallback if Python script didn't inject
+        if (typeof bbhData === 'undefined') {
+            console.warn("bbhData not found. Using placeholder data.");
+            // Define placeholder structure if needed for testing without Python
+            window.bbhData = {
+                black_holes: [{ name: "BH A Placeholder", color: 0xff0000, size: 0.05, trajectory: { positions: [[0, 0, 0]], velocities: [[0, 0, 0]] } },
+                { name: "BH B Placeholder", color: 0x0000ff, size: 0.05, trajectory: { positions: [[0.2, 0, 0]], velocities: [[0, 0, 0]] } }],
+                time_steps: [0],
+                simulation_info: { mass_ratio: 1, spin1: [0, 0, 0], spin2: [0, 0, 0] }
+            };
+        } else {
+            console.log("bbhData loaded successfully.");
+        }
+
+
+        // DOM elements
+        const arButton = document.getElementById('ar-button');
+        const info = document.getElementById('info');
+        const loading = document.getElementById('loading');
+        const rotateButton = document.getElementById('rotate-button');
+        const scaleUpButton = document.getElementById('scale-up-button');
+        const scaleDownButton = document.getElementById('scale-down-button');
+        const timeSlider = document.getElementById('time-slider');
+        const playPauseButton = document.getElementById('play-pause-button');
+
+
+        // Global variables
+        let container;
+        let camera, scene, renderer;
+        let controller;
+        let visualizationGroup;
+        let isPresenting = false;
+        let blackHoleMeshes = []; // To store references to the BH sphere meshes
+        let clock = new THREE.Clock();
+        let animationTime = 0;
+        let isPlaying = true; // Animation playback state
+        let totalTimeSteps = bbhData.time_steps.length - 1; // Max index for time steps
+
+        // Simulation speed factor (adjust as needed)
+        const simulationSpeed = 50.0; // How many simulation time units pass per second
+
+        // --- WebXR Support Check (same as before) ---
+        if ('xr' in navigator) {
+            navigator.xr.isSessionSupported('immersive-ar')
+                .then((supported) => {
+                    if (supported) {
+                        info.textContent = 'AR is supported! Click button to start.';
+                        arButton.style.display = 'block';
+                        arButton.addEventListener('click', startAR);
+                    } else {
+                        info.textContent = 'AR is NOT supported on this device/browser';
+                        loading.textContent = 'Your device does not support WebXR AR';
+                    }
+                })
+                .catch(err => {
+                    info.textContent = 'Error checking AR support: ' + err;
+                    loading.textContent = 'Error: ' + err;
+                });
+        } else {
+            info.textContent = 'WebXR is not available in this browser';
+            loading.textContent = 'Your browser does not support WebXR';
+        }
+
+        // --- Initialize scene ---
+        init();
+
+        function init() {
+            container = document.createElement('div');
+            document.body.appendChild(container);
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.01, 20);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6); // Slightly brighter ambient
+            scene.add(ambientLight);
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.9); // Slightly brighter directional
+            directionalLight.position.set(1, 1, 1);
+            scene.add(directionalLight);
+
+            visualizationGroup = new THREE.Group();
+            visualizationGroup.position.set(0, 0, -0.5);
+            visualizationGroup.scale.set(1, 1, 1);
+            visualizationGroup.userData.rotating = false; // Start with rotation off
+            scene.add(visualizationGroup);
+
+            // --- Load BBH data instead of test data ---
+            loadVisualizationData();
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.xr.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            controller = renderer.xr.getController(0);
+            controller.addEventListener('select', onSelect);
+            scene.add(controller);
+
+            // --- Setup Controls ---
+            timeSlider.max = totalTimeSteps; // Set slider max based on data length
+            timeSlider.addEventListener('input', () => {
+                // Update animation time directly when slider moves
+                // Find simulation time corresponding to slider index
+                const targetIndex = parseInt(timeSlider.value);
+                if (targetIndex >= 0 && targetIndex < bbhData.time_steps.length) {
+                    animationTime = bbhData.time_steps[targetIndex];
+                    isPlaying = false; // Pause when manually scrubbing
+                    playPauseButton.textContent = 'Play';
+                    updateVisualization(targetIndex); // Update immediately
+                }
+            });
+            playPauseButton.addEventListener('click', togglePlayPause);
+            rotateButton.addEventListener('click', toggleRotation);
+            scaleUpButton.addEventListener('click', () => scaleModel(1.2));
+            scaleDownButton.addEventListener('click', () => scaleModel(0.8));
+
+            renderer.setAnimationLoop(render);
+            loading.style.display = 'none';
+        }
+
+        function loadVisualizationData() {
+            // Clear existing content (if any)
+            while (visualizationGroup.children.length > 0) {
+                visualizationGroup.remove(visualizationGroup.children[0]);
+            }
+            blackHoleMeshes = []; // Clear mesh array
+
+            // Create meshes for each black hole from bbhData
+            bbhData.black_holes.forEach((bh, index) => {
+                const geometry = new THREE.SphereGeometry(bh.size, 32, 16);
+                const material = new THREE.MeshStandardMaterial({
+                    color: bh.color,
+                    metalness: 0.1, // Slightly less metallic
+                    roughness: 0.6 // Slightly rougher
+                });
+                const mesh = new THREE.Mesh(geometry, material);
+
+                // Set initial position (optional, will be updated in render)
+                if (bh.trajectory.positions.length > 0) {
+                    const initialPos = bh.trajectory.positions[0];
+                    mesh.position.set(initialPos[0], initialPos[1], initialPos[2]);
+                } else {
+                    console.warn(`Black hole ${bh.name} has no position data!`);
+                    mesh.position.set(index * 0.1, 0, 0); // Default position
+                }
+
+                visualizationGroup.add(mesh);
+                blackHoleMeshes.push(mesh); // Store reference for animation
+            });
+
+            // Add a central reference point (optional)
+            const centerGeometry = new THREE.SphereGeometry(0.01, 16, 8); // Smaller
+            const centerMaterial = new THREE.MeshStandardMaterial({ color: 0xffff00, emissive: 0xaaaa00 }); // Yellow emissive
+            const centerSphere = new THREE.Mesh(centerGeometry, centerMaterial);
+            visualizationGroup.add(centerSphere);
+
+            // Add coordinate axes (optional)
+            const axesHelper = new THREE.AxesHelper(0.2); // Helper for axes
+            visualizationGroup.add(axesHelper);
+
+
+            console.log(`Loaded ${bbhData.black_holes.length} black hole meshes.`);
+            info.textContent = `Loaded ${bbhData.black_holes.length} black holes. Mass Ratio: ${bbhData.simulation_info.mass_ratio}`;
+        }
+
+        function togglePlayPause() {
+            isPlaying = !isPlaying;
+            playPauseButton.textContent = isPlaying ? 'Pause' : 'Play';
+            if (isPlaying) {
+                clock.start(); // Ensure clock is running if paused
+            }
+        }
+
+        // --- Window Resize (same as before) ---
+        function onWindowResize() {
+            if (!isPresenting) {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        }
+
+        // --- Rotation & Scaling (same as before, but with different info text) ---
+        function toggleRotation() {
+            visualizationGroup.userData.rotating = !visualizationGroup.userData.rotating;
+            info.textContent = visualizationGroup.userData.rotating ?
+                'Auto-rotation enabled' : 'Auto-rotation disabled';
+        }
+
+        function scaleModel(factor) {
+            visualizationGroup.scale.multiplyScalar(factor);
+            // No info update needed here, or add specific scaling info if desired
+        }
+
+        // --- AR Session Management (same as before, but show more controls) ---
+        function startAR() {
+            try {
+                info.textContent = 'Requesting AR session...';
+                navigator.xr.requestSession('immersive-ar', {
+                    requiredFeatures: ['local'], // 'local' is often sufficient
+                    optionalFeatures: ['dom-overlay'],
+                    domOverlay: { root: document.body }
+                }).then(onSessionStarted)
+                    .catch(err => {
+                        console.error('Error starting AR:', err);
+                        info.textContent = 'Failed to start AR: ' + err.message;
+                        isPresenting = false;
+                    });
+            } catch (e) {
+                console.error('Exception in startAR:', e);
+                info.textContent = 'Exception starting AR: ' + e.message;
+                isPresenting = false;
+            }
+        }
+
+
+        function onSessionStarted(session) {
+            try {
+                isPresenting = true;
+                info.textContent = 'AR session active. Look around!';
+                arButton.style.display = 'none';
+
+                // Show relevant control buttons
+                rotateButton.style.display = 'block';
+                scaleUpButton.style.display = 'block';
+                scaleDownButton.style.display = 'block';
+                timeSlider.style.display = 'block'; // Show slider
+                playPauseButton.style.display = 'block'; // Show play/pause
+
+                session.addEventListener('end', onSessionEnded);
+
+                renderer.xr.setReferenceSpaceType('local'); // Or 'viewer' depending on needs
+                renderer.xr.setSession(session);
+
+                // Reset position/scale for AR session start if desired
+                visualizationGroup.position.set(0, 0, -0.5); // Re-center
+                // visualizationGroup.scale.set(1, 1, 1); // Reset scale if needed
+
+                clock.start(); // Start the animation clock
+            } catch (e) {
+                console.error('Error in onSessionStarted:', e);
+                info.textContent = 'Error setting up AR session: ' + e.message;
+                isPresenting = false;
+                // Hide controls again if setup failed
+                rotateButton.style.display = 'none';
+                scaleUpButton.style.display = 'none';
+                scaleDownButton.style.display = 'none';
+                timeSlider.style.display = 'none';
+                playPauseButton.style.display = 'none';
+                arButton.style.display = 'block'; // Show AR button again
+            }
+        }
+
+        function onSessionEnded() {
+            isPresenting = false;
+            info.textContent = 'AR session ended';
+            arButton.style.display = 'block';
+
+            // Hide control buttons
+            rotateButton.style.display = 'none';
+            scaleUpButton.style.display = 'none';
+            scaleDownButton.style.display = 'none';
+            timeSlider.style.display = 'none';
+            playPauseButton.style.display = 'none';
+
+            // Optionally stop the clock or reset animation time
+            // clock.stop();
+            // animationTime = 0;
+            // timeSlider.value = 0;
+        }
+
+        // --- Interaction (same as before) ---
+        function onSelect() {
+            // Keep simple toggle rotation for now
+            toggleRotation();
+        }
+
+        // --- Core Animation Update ---
+        function updateVisualization(index) {
+            if (index < 0 || index >= bbhData.time_steps.length) {
+                console.warn("Index out of bounds:", index);
+                return; // Prevent errors
+            }
+
+            bbhData.black_holes.forEach((bh, i) => {
+                if (blackHoleMeshes[i] && bh.trajectory.positions.length > index) {
+                    const pos = bh.trajectory.positions[index];
+                    blackHoleMeshes[i].position.set(pos[0], pos[1], pos[2]);
+                } else {
+                    // console.warn(`Missing mesh or position data for BH ${i} at index ${index}`);
+                }
+            });
+
+            // Update slider if animation is playing
+            if (isPlaying) {
+                timeSlider.value = index;
+            }
+        }
+
+        // --- Render Loop ---
+        function render(timestamp, frame) {
+            const deltaTime = clock.getDelta();
+
+            if (isPlaying) {
+                animationTime += deltaTime * simulationSpeed;
+
+                // Find the current index based on animationTime
+                // This assumes time_steps are roughly uniformly spaced, adjust if not
+                let currentIndex = 0;
+                // Find the last time step that is less than or equal to the current animation time
+                for (let i = 0; i < bbhData.time_steps.length; i++) {
+                    if (bbhData.time_steps[i] <= animationTime) {
+                        currentIndex = i;
+                    } else {
+                        break; // Found the interval
+                    }
+                }
+
+
+                // Loop the animation
+                const maxTime = bbhData.time_steps[totalTimeSteps];
+                if (animationTime > maxTime) {
+                    animationTime = animationTime % maxTime; // Wrap around
+                    // Or stop: isPlaying = false; playPauseButton.textContent = 'Play'; animationTime = maxTime; currentIndex = totalTimeSteps;
+                }
+
+
+                // Update visualization based on the current index
+                updateVisualization(currentIndex);
+            }
+
+
+            // Handle automatic rotation if enabled
+            if (visualizationGroup.userData.rotating) {
+                visualizationGroup.rotation.y += 0.005; // Slower rotation
+            }
+
+            // Render the scene
+            renderer.render(scene, camera);
+        }
+
+    </script>
+</body>
+
+</html>
