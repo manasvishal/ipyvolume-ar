@@ -199,22 +199,80 @@
         }
 
         function loadDataAndInitViz() {
-            // ... (fetch logic remains the same) ...
-            loading.textContent = "Loading BBH data..."; console.log(`Fetching data from ${DATA_URL}...`);
+            loading.textContent = "Loading BBH data...";
+            console.log(`Fetching data from ${DATA_URL}...`);
             fetch(DATA_URL)
-                .then(response => { if (!response.ok) { throw new Error(`HTTP error! status: ${response.status} - Could not fetch ${DATA_URL}. Make sure the file exists and the server is running.`); } return response.json(); })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status} - Could not fetch ${DATA_URL}. Make sure the file exists and the server is running.`);
+                    }
+                    return response.json();
+                })
                 .then(data => {
-                    console.log("Data fetched and parsed successfully."); bbhData = data;
-                    totalTimeSteps = bbhData.time_steps.length - 1; timeSlider.max = totalTimeSteps; timeSlider.value = 0; isPlaying = false;
-                    loadVisualizationGeometry(); // Call the function to create geometry
-                    loading.style.display = 'none'; info.textContent = `Loaded ${bbhData.black_holes.length} black holes. Ready.`;
+                    console.log("Data fetched and parsed successfully.");
+                    bbhData = data;
+
+                    // Set slider properties dynamically
+                    const minTime = bbhData.time_steps[0];
+                    const maxTime = bbhData.time_steps[bbhData.time_steps.length - 1];
+                    totalTimeSteps = bbhData.time_steps.length - 1;
+
+                    timeSlider.min = minTime;
+                    timeSlider.max = maxTime;
+                    timeSlider.value = minTime;
+
+                    // Calculate the maximum radius of the black holes
+                    let maxRadius = 0;
+                    bbhData.black_holes.forEach(bh => {
+                        if (bh.trajectory.positions) {
+                            bh.trajectory.positions.forEach(pos => {
+                                const radius = Math.sqrt(pos[0] ** 2 + pos[1] ** 2 + pos[2] ** 2);
+                                if (radius > maxRadius) {
+                                    maxRadius = radius;
+                                }
+                            });
+                        }
+                    });
+
+                    // Set the camera position to twice the maximum radius
+                    camera.position.set(0, 0, maxRadius * 2);
+                    camera.lookAt(0, 0, 0); // Ensure the camera is looking at the center of the scene
+
+                    isPlaying = false;
+                    loadVisualizationGeometry();
+                    loading.style.display = 'none';
+                    info.textContent = `Loaded ${bbhData.black_holes.length} black holes. Ready.`;
+
                     // Enable controls and add listeners
-                    rotateButton.disabled = false; scaleUpButton.disabled = false; scaleDownButton.disabled = false; playPauseButton.disabled = false; playPauseButton.textContent = 'Play'; timeSlider.disabled = false;
-                    playPauseButton.removeEventListener('click', togglePlayPause); rotateButton.removeEventListener('click', toggleRotation); scaleUpButton.removeEventListener('click', () => scaleModel(1.2)); scaleDownButton.removeEventListener('click', () => scaleModel(0.8)); timeSlider.removeEventListener('input', handleSliderInput);
-                    playPauseButton.addEventListener('click', togglePlayPause); rotateButton.addEventListener('click', toggleRotation); scaleUpButton.addEventListener('click', () => scaleModel(1.2)); scaleDownButton.addEventListener('click', () => scaleModel(0.8)); timeSlider.addEventListener('input', handleSliderInput);
+                    rotateButton.disabled = false;
+                    scaleUpButton.disabled = false;
+                    scaleDownButton.disabled = false;
+                    playPauseButton.disabled = false;
+                    playPauseButton.textContent = 'Play';
+                    timeSlider.disabled = false;
+
+                    playPauseButton.removeEventListener('click', togglePlayPause);
+                    rotateButton.removeEventListener('click', toggleRotation);
+                    scaleUpButton.removeEventListener('click', () => scaleModel(1.2));
+                    scaleDownButton.removeEventListener('click', () => scaleModel(0.8));
+                    timeSlider.removeEventListener('input', handleSliderInput);
+
+                    playPauseButton.addEventListener('click', togglePlayPause);
+                    rotateButton.addEventListener('click', toggleRotation);
+                    scaleUpButton.addEventListener('click', () => scaleModel(1.2));
+                    scaleDownButton.addEventListener('click', () => scaleModel(0.8));
+                    timeSlider.addEventListener('input', handleSliderInput);
+
                     checkXRSupport();
                 })
-                .catch(error => { /* ... error handling ... */ console.error('Error loading or parsing data:', error); loading.textContent = `Error loading data: ${error}. Check console and file path.`; info.textContent = "Failed to load visualization data."; controlsDiv.querySelectorAll('button, input').forEach(el => el.disabled = true); arButton.disabled = true; arButton.style.display = 'none'; });
+                .catch(error => {
+                    console.error('Error loading or parsing data:', error);
+                    loading.textContent = `Error loading data: ${error}. Check console and file path.`;
+                    info.textContent = "Failed to load visualization data.";
+                    controlsDiv.querySelectorAll('button, input').forEach(el => el.disabled = true);
+                    arButton.disabled = true;
+                    arButton.style.display = 'none';
+                });
         }
 
         // --- Modified loadVisualizationGeometry to include trails --- // *** MODIFIED ***
