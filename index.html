@@ -8,24 +8,31 @@
 <body>
 
 
+<link href="js/font-awesome-4.7.0/css/font-awesome.min.css" rel="stylesheet">
+<script src="js/require.min.v2.3.4.js"  data-main='./js/' ></script>
+<script>
+    require.config({
+      map: {
+        '*': {
+          'ipyvolume': 'ipyvolume_v0.6.3',
+        }
+      }})
+</script>
 
-<!-- Load require.js. Delete this if your page already loads require.js -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" crossorigin="anonymous"></script>
-<script src="https://unpkg.com/@jupyter-widgets/html-manager@^0.20.1/dist/embed-amd.js" crossorigin="anonymous"></script>
-
+<script src="js/embed-amd_v0.20.1.js"></script>
 <script type="application/vnd.jupyter.widget-state+json">
 {
   "version_major": 2,
   "version_minor": 0,
   "state": {
-    "8fa2c4418be4468da14d3438362b8895": {
+    "3d42cd4200f248c6a0bfa7e5b9c8545a": {
       "model_name": "VuetifyTemplateModel",
       "model_module": "jupyter-vuetify",
       "model_module_version": "^1.11.0",
       "state": {
         "_component_instances": [],
         "_dom_classes": [],
-        "_jupyter_vue": "IPY_MODEL_3906467f7950469eb48609bbf17b937e",
+        "_jupyter_vue": "IPY_MODEL_3411a1f3a2444b23895cac9ce9669200",
         "_model_module": "jupyter-vuetify",
         "_model_module_version": "^1.11.0",
         "_model_name": "VuetifyTemplateModel",
@@ -38,9 +45,9 @@
         "css": null,
         "data": null,
         "events": [],
-        "figure": "IPY_MODEL_70b998ba31634024a77d8026862efa09",
-        "layout": "IPY_MODEL_c9f29b7b0efb4431891761e2f96c6a76",
-        "legend": "IPY_MODEL_01dad8a89ce44c19a2a04787a300da42",
+        "figure": "IPY_MODEL_a9c92aa4dc964834992df3cab1073c22",
+        "layout": "IPY_MODEL_c835e0fcf0a2463cb19f2801642d3d38",
+        "legend": "IPY_MODEL_7ef9179607cf4b5b9825a3b3ed12384e",
         "legend_show": true,
         "methods": null,
         "models": {
@@ -51,10 +58,10 @@
           1,
           2
         ],
-        "template": "IPY_MODEL_75f6dfe0bfc249c585f3fa42528aef81"
+        "template": "IPY_MODEL_c66e35f9a67b446db1ccde0fda6f5749"
       }
     },
-    "3906467f7950469eb48609bbf17b937e": {
+    "3411a1f3a2444b23895cac9ce9669200": {
       "model_name": "ForceLoadModel",
       "model_module": "jupyter-vue",
       "model_module_version": "^1.11.2",
@@ -67,10 +74,10 @@
         "_view_module": null,
         "_view_module_version": "",
         "_view_name": null,
-        "layout": "IPY_MODEL_d125c4fe3c894687ac10b9b9d0394cd5"
+        "layout": "IPY_MODEL_ea51b858e9104f50acdabf17d0e0f867"
       }
     },
-    "d125c4fe3c894687ac10b9b9d0394cd5": {
+    "ea51b858e9104f50acdabf17d0e0f867": {
       "model_name": "LayoutModel",
       "model_module": "@jupyter-widgets/base",
       "model_module_version": "1.2.0",
@@ -122,7 +129,7 @@
         "width": null
       }
     },
-    "70b998ba31634024a77d8026862efa09": {
+    "a9c92aa4dc964834992df3cab1073c22": {
       "model_name": "FigureModel",
       "model_module": "ipyvolume",
       "model_module_version": "~0.6.3",
@@ -149,7 +156,7 @@
           1.0,
           1.0
         ],
-        "camera": "IPY_MODEL_6e771ee5e0be4eb399c1f03b898214a0",
+        "camera": "IPY_MODEL_a1f8623a87d14a9ca2cd828817533703",
         "camera_center": [
           0.0,
           0.0,
@@ -164,7 +171,7 @@
         "displayscale": 1.0,
         "eye_separation": 6.4,
         "height": 500,
-        "layout": "IPY_MODEL_1c3401a0384a4d7eb4fc9c90c082d57f",
+        "layout": "IPY_MODEL_094d7aada58042158872ba2f2b5de59c",
         "lights": [],
         "matrix_projection": [
           0.0,
@@ -203,7 +210,7 @@
           0.0
         ],
         "meshes": [
-          "IPY_MODEL_e87806db4e34422bb0e755851a0d22bc"
+          "IPY_MODEL_5bde46fd9bd64678a02f81937f2f7ebc"
         ],
         "mouse_mode": "normal",
         "orientation_control": false,
@@ -212,12 +219,12 @@
         "popup_debouce": 100,
         "render_continuous": false,
         "scales": {
-          "x": "IPY_MODEL_da399faac8224bc4a5007c9bd0b73b50",
-          "y": "IPY_MODEL_879d7b93696740af8cd1fe9bfa05e076",
-          "z": "IPY_MODEL_eeab0d4ed2a743a0bba42328398f6c36"
+          "x": "IPY_MODEL_8df1f550a9ce421b825906c5e4c8c4cf",
+          "y": "IPY_MODEL_b158ebc5b434419997342355cedf2bad",
+          "z": "IPY_MODEL_94ca2a33d19141bb86d688ae8ac3bc32"
         },
         "scatters": [],
-        "scene": "IPY_MODEL_aac31494c1324a56b23e8b1b82e82e50",
+        "scene": "IPY_MODEL_c09c0ad3d82c4eeebb1c6d0963da0d2e",
         "selection_mode": "replace",
         "selector": "lasso",
         "show": "render",
@@ -250,7 +257,7 @@
         "zlabel": "z"
       }
     },
-    "6e771ee5e0be4eb399c1f03b898214a0": {
+    "a1f8623a87d14a9ca2cd828817533703": {
       "model_name": "PerspectiveCameraModel",
       "model_module": "jupyter-threejs",
       "model_module_version": "^2.4.1",
@@ -408,7 +415,7 @@
         "zoom": 1.0
       }
     },
-    "1c3401a0384a4d7eb4fc9c90c082d57f": {
+    "094d7aada58042158872ba2f2b5de59c": {
       "model_name": "LayoutModel",
       "model_module": "@jupyter-widgets/base",
       "model_module_version": "1.2.0",
@@ -460,7 +467,7 @@
         "width": null
       }
     },
-    "e87806db4e34422bb0e755851a0d22bc": {
+    "5bde46fd9bd64678a02f81937f2f7ebc": {
       "model_name": "MeshModel",
       "model_module": "ipyvolume",
       "model_module_version": "~0.6.3",
@@ -480,9 +487,9 @@
         "description_color": "red",
         "hovered": null,
         "icon": "mdi-triforce",
-        "line_material": "IPY_MODEL_02b95e3a7b544d1284c7f82a220d192e",
+        "line_material": "IPY_MODEL_508d6ba2a84141088cced0a8290bcb2a",
         "lines": null,
-        "material": "IPY_MODEL_017bc9b21d664f20bd8bf9570383700b",
+        "material": "IPY_MODEL_0265632823ad4b499c9e402fe1b1c626",
         "popup": null,
         "receive_shadow": true,
         "sequence_index": 0,
@@ -599,7 +606,7 @@
         }
       ]
     },
-    "02b95e3a7b544d1284c7f82a220d192e": {
+    "508d6ba2a84141088cced0a8290bcb2a": {
       "model_name": "ShaderMaterialModel",
       "model_module": "jupyter-threejs",
       "model_module_version": "^2.4.1",
@@ -659,7 +666,7 @@
         "wireframeLinewidth": 1.0
       }
     },
-    "017bc9b21d664f20bd8bf9570383700b": {
+    "0265632823ad4b499c9e402fe1b1c626": {
       "model_name": "ShaderMaterialModel",
       "model_module": "jupyter-threejs",
       "model_module_version": "^2.4.1",
@@ -719,7 +726,7 @@
         "wireframeLinewidth": 1.0
       }
     },
-    "da399faac8224bc4a5007c9bd0b73b50": {
+    "8df1f550a9ce421b825906c5e4c8c4cf": {
       "model_name": "LinearScaleModel",
       "model_module": "bqplot",
       "model_module_version": "^0.5",
@@ -740,7 +747,7 @@
         "stabilized": false
       }
     },
-    "879d7b93696740af8cd1fe9bfa05e076": {
+    "b158ebc5b434419997342355cedf2bad": {
       "model_name": "LinearScaleModel",
       "model_module": "bqplot",
       "model_module_version": "^0.5",
@@ -761,7 +768,7 @@
         "stabilized": false
       }
     },
-    "eeab0d4ed2a743a0bba42328398f6c36": {
+    "94ca2a33d19141bb86d688ae8ac3bc32": {
       "model_name": "LinearScaleModel",
       "model_module": "bqplot",
       "model_module_version": "^0.5",
@@ -782,7 +789,7 @@
         "stabilized": false
       }
     },
-    "aac31494c1324a56b23e8b1b82e82e50": {
+    "c09c0ad3d82c4eeebb1c6d0963da0d2e": {
       "model_name": "SceneModel",
       "model_module": "jupyter-threejs",
       "model_module_version": "^2.4.1",
@@ -902,7 +909,7 @@
         "visible": true
       }
     },
-    "c9f29b7b0efb4431891761e2f96c6a76": {
+    "c835e0fcf0a2463cb19f2801642d3d38": {
       "model_name": "LayoutModel",
       "model_module": "@jupyter-widgets/base",
       "model_module_version": "1.2.0",
@@ -954,14 +961,14 @@
         "width": null
       }
     },
-    "01dad8a89ce44c19a2a04787a300da42": {
+    "7ef9179607cf4b5b9825a3b3ed12384e": {
       "model_name": "VuetifyTemplateModel",
       "model_module": "jupyter-vuetify",
       "model_module_version": "^1.11.0",
       "state": {
         "_component_instances": [],
         "_dom_classes": [],
-        "_jupyter_vue": "IPY_MODEL_3906467f7950469eb48609bbf17b937e",
+        "_jupyter_vue": "IPY_MODEL_3411a1f3a2444b23895cac9ce9669200",
         "_model_module": "jupyter-vuetify",
         "_model_module_version": "^1.11.0",
         "_model_name": "VuetifyTemplateModel",
@@ -973,8 +980,8 @@
         "css": null,
         "data": null,
         "events": [],
-        "figure": "IPY_MODEL_70b998ba31634024a77d8026862efa09",
-        "layout": "IPY_MODEL_f0a76837774145f7bec5012f75db0af9",
+        "figure": "IPY_MODEL_a9c92aa4dc964834992df3cab1073c22",
+        "layout": "IPY_MODEL_2bb36f0b122c403a8aca8eecb6098eea",
         "methods": null,
         "models": {
           "figure": {
@@ -983,10 +990,10 @@
             "volumes": []
           }
         },
-        "template": "IPY_MODEL_857409bafd3444e58087519560f03bfc"
+        "template": "IPY_MODEL_4fcc416388334071ba678f93c5cab772"
       }
     },
-    "f0a76837774145f7bec5012f75db0af9": {
+    "2bb36f0b122c403a8aca8eecb6098eea": {
       "model_name": "LayoutModel",
       "model_module": "@jupyter-widgets/base",
       "model_module_version": "1.2.0",
@@ -1038,7 +1045,7 @@
         "width": null
       }
     },
-    "857409bafd3444e58087519560f03bfc": {
+    "4fcc416388334071ba678f93c5cab772": {
       "model_name": "TemplateModel",
       "model_module": "jupyter-vue",
       "model_module_version": "^1.11.2",
@@ -1053,7 +1060,7 @@
         "template": "<template>\n    <div style=\"padding: 5px;\">\n        <div v-for=\"(mark, index) in marks\" :key=\"index\">\n            <v-checkbox hide-details dense style=\"margin-top: 0px; padding-top 0px\"\n                v-model=\"mark.visible\"\n                off-icon=\"mdi-eye-off\"\n                :on-icon=\"mark.icon\"\n                :color=\"mark.description_color\"\n                :background-color=\"mark.hovered ? '#ccc' : 'unset'\"\n                :label=\"mark.description\"></v-checkbox>\n        </div>\n    </div>\n</template>\n<style id=\"fruit-selector-style-file\">\n    .fruit-selector-file td {\n        border: 1px solid #999;\n        padding: 5px 10px ;\n    }\n    .fruit-selector-file {\n        border-collapse: collapse;\n    }\n    .fruit-selector-file td.selected {\n        width: 50px;\n    }\n    .ipv-main-container {\n        background-color: white;\n    }\n    .ipv-main-container:fullscreen {\n        display: flex;\n        justify-content: center;\n        align-items: center;\n        align-items: center;\n    }\n</style>\n\u003cscript>\n    module.export = {\n        mounted() {\n            (async () => {\n                const figureWidgetModel = await this.viewCtx.getModelById(this.figure.substr(10));\n                console.log('figure', figureWidgetModel);\n                this.$set(this.models, 'figure', this.bbproxy(figureWidgetModel, [\"stereo\"], {\n                    \"scatters\": [\"visible\", \"description\", \"icon\", \"description_color\", \"hovered\"],\n                    \"meshes\": [\"visible\", \"description\", \"icon\", \"description_color\", \"hovered\"],\n                    \"volumes\": [\"visible\", \"description\", \"icon\", \"description_color\", \"hovered\"],\n                }));\n            })();\n        },\n        computed: {\n            marks() {\n                return [...this.models.figure.scatters, ...this.models.figure.meshes, ...this.models.figure.volumes]\n            },\n            // anyhover() {\n            //     if(this.models.scatters) {\n\n            //     }\n            //     return this.models.scatters && !this.models.scatters.every((s) => !s.hovered)\n            // }\n        },\n        methods: {\n            bbproxy(model, attrs, widgetAttrs) {\n                const proxy = {}\n\n                attrs.forEach((attr) => {\n                    console.log('setting', attr)\n                    let valueCopy = model.get(attr);\n                    model.on('change:' + attr, (_widget, value) => {\n                        proxy[attr] = value\n                    })\n                    Object.defineProperty(proxy, attr, {\n                        enumerable: true,\n                        configurable: true,                            \n                        get: () => {\n                            return valueCopy;\n                        },\n                        set: (value) => {\n                            valueCopy = value;\n                            model.set(attr, value);\n                            model.save_changes();\n                        },\n                    });\n                })\n                if(widgetAttrs) {\n                    Object.keys(widgetAttrs).forEach((attr) => {\n                        console.log('setting list', attr)\n                        let listValue = model.get(attr);\n                        let listValueProxy = [];\n                        if(listValue) {\n                            listValueProxy = listValue.map((k) => this.bbproxy(k, widgetAttrs[attr]));\n                        }\n                        model.on('change:' + attr, (_widget, value) => {\n                            console.log('changed list', attr, value)\n                            if(value) {\n                                proxy[attr] = value.map((k) => this.bbproxy(k, widgetAttrs[attr]))\n                            } else {\n                                proxy[attr] = null;\n                            }\n                        });\n\n                        Object.defineProperty(proxy, attr, {\n                            enumerable: true,\n                            configurable: true,                            \n                            get: () => {\n                                return listValueProxy;\n                            },\n                            set: (value) => {\n                                listValueProxy = value;\n                                console.log('ignore propagating set')\n                            },\n                        });\n                    })\n                }\n\n                return proxy;\n            },\n        }\n    }\n\n\u003c/script>\n"
       }
     },
-    "75f6dfe0bfc249c585f3fa42528aef81": {
+    "c66e35f9a67b446db1ccde0fda6f5749": {
       "model_name": "TemplateModel",
       "model_module": "jupyter-vue",
       "model_module_version": "^1.11.2",
@@ -1072,9 +1079,10 @@
 }
 </script>
 <script type="application/vnd.jupyter.widget-view+json">
-{"version_major": 2, "version_minor": 0, "model_id": "8fa2c4418be4468da14d3438362b8895"}
+{"version_major": 2, "version_minor": 0, "model_id": "3d42cd4200f248c6a0bfa7e5b9c8545a"}
 </script>
 
+        
 
 </body>
 </html>
