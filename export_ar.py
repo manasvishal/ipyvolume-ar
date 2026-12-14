@@ -1,25 +1,29 @@
 """Export the two WebXR examples using the local ipyvolume AR fork and bundled JS."""
+import bz2
 from html import escape
 from pathlib import Path
 
 import ipyvolume as ipv
+import ipyvuetify as v
+import ipywidgets as widgets
 import numpy as np
 from ipywidgets.embed import dependency_state, embed_snippet
 
 ROOT = Path(__file__).resolve().parent
 
 
-def export(filename, title):
+def export(filename, title, controls=()):
     container = ipv.gcc()
     container.panels = [0]
-    state = dependency_state(container, drop_defaults=False)
+    views = [*controls, container]
+    state = dependency_state(views, drop_defaults=False)
     # The AR fork's Vue templates predate the bundled loader's CommonJS contract.
     for model in state.values():
         if model["model_module"] == "jupyter-vue" and model["model_name"] == "TemplateModel":
             template = model["state"]["template"]
             model["state"]["template"] = template.replace("module.export =", "module.exports =", 1)
     snippet = embed_snippet(
-        container, state=state,
+        views, state=state,
         drop_defaults=False, requirejs=False, embed_url="js/embed-amd_v0.20.1.js",
     )
     page = (ROOT / "ar_demo.template.html").read_text(encoding="utf-8")
@@ -33,9 +37,27 @@ def main():
     export("ar_test.html", "Klein bottle")
 
     ipv.figure(width=320, height=380)
-    x, y, z = np.random.default_rng(42).uniform(-1, 1, (3, 1000))
-    ipv.scatter(x, y, z, size=2.5, marker="sphere", color="#405acb")
-    export("ar_scatter_test.html", "3D scatter")
+    # Same galaxy stream as ipyvolume's animation notebook. Limit instances
+    # for mobile GPUs, where the native cat mesh is costlier than the arrow.
+    dataset = Path(ipv.__file__).resolve().parents[1] / "datasets" / "stream-animation.npy.bz2"
+    if dataset.is_file():
+        with bz2.open(dataset) as source:
+            stream = np.load(source)
+    else:
+        stream = ipv.datasets.animated_stream.fetch().data
+    samples = stream[:, :50, :64].astype(np.float32, copy=False)
+    quiver = ipv.quiver(*samples, size=7, color="#af3b32", description="Orbiting particles")
+    playback = ipv.animation_control(quiver, sequence_length=samples.shape[1], interval=200, add=False)
+    play, slider = playback.children
+    play._repeat = True
+    slider.description = "Frame"
+    playback.layout.flex_flow = "row wrap"
+    marker = v.BtnToggle(mandatory=True, v_model="arrow", children=[
+        v.Btn(value="arrow", children=["Arrows"]),
+        v.Btn(value="cat", children=["Cats"]),
+    ])
+    widgets.jsdlink((marker, "v_model"), (quiver, "geo"))
+    export("ar_scatter_test.html", "Animated galaxy stream", controls=(marker, playback))
 
 
 if __name__ == "__main__":
