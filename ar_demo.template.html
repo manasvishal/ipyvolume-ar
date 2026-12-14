@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title} · ipyvolume AR</title>
+  <link rel="icon" href="data:,">
+  <link href="js/font-awesome-4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <style>
+    body { margin: 0; color: #152d3b; font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 720px; margin: auto; padding: 20px 0; }
+    header { padding: 0 16px 16px; }
+    nav { display: flex; gap: 20px; }
+    a { color: #116b70; text-underline-offset: 4px; }
+    h1 { margin: 16px 0 4px; font-size: 26px; }
+    p { margin: 0; }
+    #xr-status { color: #45606e; font-size: 14px; }
+    main .ipyvolume-container-root { justify-content: space-evenly; flex-wrap: wrap; }
+    main .ipyvolume-container-controls { width: 320px; max-width: 100%; flex-direction: column-reverse; justify-content: flex-end; }
+    main .ipyvolume-container-controls > div:not(.v-expansion-panels) { text-align: center; }
+    main .ipyvolume-container-controls .v-btn--outlined { margin: 12px; color: #116b70; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <nav aria-label="Examples"><a href="ar_test.html">Klein bottle</a><a href="ar_scatter_test.html">3D scatter</a></nav>
+    <h1>{title}</h1>
+    <p>Drag to rotate. Pinch or scroll to zoom.</p>
+    <p id="xr-status" role="status"></p>
+  </header>
+  <script src="js/require.min.v2.3.4.js"></script>
+  <script>
+    // Both the AR renderer and the widget models must use Three.js r112.
+    require.config({baseUrl: 'js', paths: {
+      'ipyvolume': 'ipyvolume_v0.6.0-alpha.10',
+      'jupyter-threejs': 'jupyter-threejs-xr'
+    }});
+    async function describeAR() {
+      if (!window.isSecureContext) return 'Open this page over HTTPS to enable AR.';
+      if (navigator.xr && await navigator.xr.isSessionSupported('immersive-ar')) {
+        return 'Tap Start AR, then tap a surface to place the plot.';
+      }
+      return '3D view only. For AR, use Chrome on an ARCore-compatible Android phone.';
+    }
+    describeAR().catch(error => `Cannot check AR support: ${error.message}`).then(message => {
+      document.getElementById('xr-status').textContent = message;
+    });
+  </script>
+  {snippet}
+</main>
+</body>
+</html>

@@ -1,1 +1,5 @@
 bbh_ar.html
+node_modules/
+dist/
+.venv/
+__pycache__/

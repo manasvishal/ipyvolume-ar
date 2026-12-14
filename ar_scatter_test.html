@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D scatter · ipyvolume AR</title>
+  <link rel="icon" href="data:,">
+  <link href="js/font-awesome-4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <style>
+    body { margin: 0; color: #152d3b; font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 720px; margin: auto; padding: 20px 0; }
+    header { padding: 0 16px 16px; }
+    nav { display: flex; gap: 20px; }
+    a { color: #116b70; text-underline-offset: 4px; }
+    h1 { margin: 16px 0 4px; font-size: 26px; }
+    p { margin: 0; }
+    #xr-status { color: #45606e; font-size: 14px; }
+    main .ipyvolume-container-root { justify-content: space-evenly; flex-wrap: wrap; }
+    main .ipyvolume-container-controls { width: 320px; max-width: 100%; flex-direction: column-reverse; justify-content: flex-end; }
+    main .ipyvolume-container-controls > div:not(.v-expansion-panels) { text-align: center; }
+    main .ipyvolume-container-controls .v-btn--outlined { margin: 12px; color: #116b70; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <nav aria-label="Examples"><a href="ar_test.html">Klein bottle</a><a href="ar_scatter_test.html">3D scatter</a></nav>
+    <h1>3D scatter</h1>
+    <p>Drag to rotate. Pinch or scroll to zoom.</p>
+    <p id="xr-status" role="status"></p>
+  </header>
+  <script src="js/require.min.v2.3.4.js"></script>
+  <script>
+    // Both the AR renderer and the widget models must use Three.js r112.
+    require.config({baseUrl: 'js', paths: {
+      'ipyvolume': 'ipyvolume_v0.6.0-alpha.10',
+      'jupyter-threejs': 'jupyter-threejs-xr'
+    }});
+    async function describeAR() {
+      if (!window.isSecureContext) return 'Open this page over HTTPS to enable AR.';
+      if (navigator.xr && await navigator.xr.isSessionSupported('immersive-ar')) {
+        return 'Tap Start AR, then tap a surface to place the plot.';
+      }
+      return '3D view only. For AR, use Chrome on an ARCore-compatible Android phone.';
+    }
+    describeAR().catch(error => `Cannot check AR support: ${error.message}`).then(message => {
+      document.getElementById('xr-status').textContent = message;
+    });
+  </script>
+  
+<script src="js/embed-amd_v0.20.1.js" crossorigin="anonymous"></script>
+<script type="application/vnd.jupyter.widget-state+json">
+{
+  "version_major": 2,
+  "version_minor": 0,
+  "state": {
+    "5e734ba2035b4112aa651297b9613d66": {
+      "model_name": "VuetifyTemplateModel",
+      "model_module": "jupyter-vuetify",
+      "model_module_version": "^1.11.3",
+      "state": {
+        "_component_instances": [],
+        "_dom_classes": [],
+        "_jupyter_vue": "IPY_MODEL_03cc4319134a40cbad8edce97fa17dd5",
+        "_model_module": "jupyter-vuetify",
+        "_model_module_version": "^1.11.3",
+        "_model_name": "VuetifyTemplateModel",
+        "_view_count": null,
+        "_view_module": "jupyter-vuetify",
+        "_view_module_version": "^1.11.3",
+        "_view_name": "VuetifyView",
+        "ar_supported": false,
+        "children": [],
+        "components": null,
+        "css": null,
+        "data": null,
+        "events": [],
+        "figure": "IPY_MODEL_5f48df48968c4139904c62c5e4a9acbd",
+        "layout": null,
+        "legend": "IPY_MODEL_cff9487adc65420690271c2c049dd0e6",
+        "legend_show": true,
+        "methods": null,
+        "models": {
+          "figure": {}
+        },
+        "panels": [
+          0
+        ],
+        "scoped": null,
+        "scoped_css_support": false,
+        "template": "IPY_MODEL_8a54b2f647294009adae1a15af5d3f4a"
+      }
+    },
+    "03cc4319134a40cbad8edce97fa17dd5": {
+      "model_name": "ForceLoadModel",
+      "model_module": "jupyter-vue",
+      "model_module_version": "^1.14.1",
+      "state": {
+        "_dom_classes": [],
+        "_model_module": "jupyter-vue",
+        "_model_module_version": "^1.14.1",
+        "_model_name": "ForceLoadModel",
+        "_view_count": null,
+        "_view_module": null,
+        "_view_module_version": "",
+        "_view_name": null,
+        "layout": "IPY_MODEL_a67486a16445455f945d2076ec85fd34"
+      }
+    },
+    "a67486a16445455f945d2076ec85fd34": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "1.2.0",
+      "state": {
+        "_model_module": "@jupyter-widgets/base",
+        "_model_module_version": "1.2.0",
+        "_model_name": "LayoutModel",
+        "_view_count": null,
+        "_view_module": "@jupyter-widgets/base",
+        "_view_module_version": "1.2.0",
+        "_view_name": "LayoutView",
+        "align_content": null,
+        "align_items": null,
+        "align_self": null,
+        "border": null,
+        "bottom": null,
+        "display": null,
+        "flex": null,
+        "flex_flow": null,
+        "grid_area": null,
+        "grid_auto_columns": null,
+        "grid_auto_flow": null,
+        "grid_auto_rows": null,
+        "grid_column": null,
+        "grid_gap": null,
+        "grid_row": null,
+        "grid_template_areas": null,
+        "grid_template_columns": null,
+        "grid_template_rows": null,
+        "height": null,
+        "justify_content": null,
+        "justify_items": null,
+        "left": null,
+        "margin": null,
+        "max_height": null,
+        "max_width": null,
+        "min_height": null,
+        "min_width": null,
+        "object_fit": null,
+        "object_position": null,
+        "order": null,
+        "overflow": null,
+        "overflow_x": null,
+        "overflow_y": null,
+        "padding": null,
+        "right": null,
+        "top": null,
+        "visibility": null,
+        "width": null
+      }
+    },
+    "5f48df48968c4139904c62c5e4a9acbd": {
+      "model_name": "FigureModel",
+      "model_module": "ipyvolume",
+      "model_module_version": "~0.6.0-alpha.10",
+      "state": {
+        "_dom_classes": [],
+        "_model_module": "ipyvolume",
+        "_model_module_version": "~0.6.0-alpha.10",
+        "_model_name": "FigureModel",
+        "_shaders": {},
+        "_view_count": null,
+        "_view_module": "ipyvolume",
+        "_view_module_version": "~0.6.0-alpha.10",
+        "_view_name": "FigureView",
+        "ambient_coefficient": 0.5,
+        "animation": 1000.0,
+        "animation_exponent": 1.0,
+        "box_center": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "box_size": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "camera": "IPY_MODEL_350eb1846be4403fbc8234d2575b382e",
+        "camera_center": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "camera_control": "trackball",
+        "camera_fov": 45.0,
+        "capture_fps": null,
+        "controls": null,
+        "cube_resolution": 512,
+        "diffuse_coefficient": 0.8,
+        "displayscale": 1.0,
+        "eye_separation": 6.4,
+        "height": 380,
+        "layout": "IPY_MODEL_3c0fd9fdfab7454984b1e6fdd73b7ada",
+        "lights": [],
+        "matrix_projection": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "matrix_world": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "meshes": [],
+        "mouse_mode": "normal",
+        "orientation_control": false,
+        "panorama_mode": "no",
+        "pixel_ratio": null,
+        "popup_debouce": 100,
+        "render_continuous": false,
+        "scales": {
+          "x": "IPY_MODEL_4e3e1fbe8a9f4756a6416d409f777ea3",
+          "y": "IPY_MODEL_0626be381934459a98eac9f4563c4738",
+          "z": "IPY_MODEL_ddef8f7e1aec461ba7c39d3d30599a3c"
+        },
+        "scatters": [
+          "IPY_MODEL_c6c19758afcf41d7a95dfa0e270984ce"
+        ],
+        "scene": "IPY_MODEL_a2e352e38b6441e4952490f970660e1a",
+        "selection_mode": "replace",
+        "selector": "lasso",
+        "show": "render",
+        "slice_x": 0.0,
+        "slice_y": 0.0,
+        "slice_z": 0.0,
+        "specular_coefficient": 0.5,
+        "specular_exponent": 5.0,
+        "start_ar": false,
+        "stereo": false,
+        "style": {
+          "background-opacity": 1.0,
+          "axes": {
+            "visible": true,
+            "label": {
+              "color": "black"
+            },
+            "ticklabel": {
+              "color": "black"
+            },
+            "color": "black"
+          },
+          "box": {
+            "visible": true
+          },
+          "background-color": "white"
+        },
+        "volumes": [],
+        "width": 320,
+        "xlabel": "x",
+        "ylabel": "y",
+        "zlabel": "z"
+      }
+    },
+    "350eb1846be4403fbc8234d2575b382e": {
+      "model_name": "PerspectiveCameraModel",
+      "model_module": "jupyter-threejs",
+      "model_module_version": "^2.4.1",
+      "state": {
+        "_model_module": "jupyter-threejs",
+        "_model_module_version": "^2.4.1",
+        "_model_name": "PerspectiveCameraModel",
+        "_view_count": null,
+        "_view_module": null,
+        "_view_module_version": "",
+        "_view_name": null,
+        "aspect": 1.0,
+        "castShadow": false,
+        "children": [],
+        "far": 2000.0,
+        "focus": 10.0,
+        "fov": 45.0,
+        "frustumCulled": true,
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "matrixAutoUpdate": true,
+        "matrixWorld": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "matrixWorldInverse": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "matrixWorldNeedsUpdate": false,
+        "modelViewMatrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "name": "",
+        "near": 0.1,
+        "normalMatrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "position": [
+          0.0,
+          0.0,
+          2.0
+        ],
+        "projectionMatrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "quaternion": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "receiveShadow": false,
+        "renderOrder": 0,
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          "XYZ"
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "PerspectiveCamera",
+        "up": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "visible": true,
+        "zoom": 1.0
+      }
+    },
+    "3c0fd9fdfab7454984b1e6fdd73b7ada": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "1.2.0",
+      "state": {
+        "_model_module": "@jupyter-widgets/base",
+        "_model_module_version": "1.2.0",
+        "_model_name": "LayoutModel",
+        "_view_count": null,
+        "_view_module": "@jupyter-widgets/base",
+        "_view_module_version": "1.2.0",
+        "_view_name": "LayoutView",
+        "align_content": null,
+        "align_items": null,
+        "align_self": null,
+        "border": null,
+        "bottom": null,
+        "display": null,
+        "flex": null,
+        "flex_flow": null,
+        "grid_area": null,
+        "grid_auto_columns": null,
+        "grid_auto_flow": null,
+        "grid_auto_rows": null,
+        "grid_column": null,
+        "grid_gap": null,
+        "grid_row": null,
+        "grid_template_areas": null,
+        "grid_template_columns": null,
+        "grid_template_rows": null,
+        "height": null,
+        "justify_content": null,
+        "justify_items": null,
+        "left": null,
+        "margin": null,
+        "max_height": null,
+        "max_width": null,
+        "min_height": null,
+        "min_width": null,
+        "object_fit": null,
+        "object_position": null,
+        "order": null,
+        "overflow": null,
+        "overflow_x": null,
+        "overflow_y": null,
+        "padding": null,
+        "right": null,
+        "top": null,
+        "visibility": null,
+        "width": null
+      }
+    },
+    "4e3e1fbe8a9f4756a6416d409f777ea3": {
+      "model_name": "LinearScaleModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.5",
+      "state": {
+        "_model_module": "bqplot",
+        "_model_module_version": "^0.5",
+        "_model_name": "LinearScaleModel",
+        "_view_count": null,
+        "_view_module": "bqplot",
+        "_view_module_version": "^0.5",
+        "_view_name": "LinearScale",
+        "allow_padding": true,
+        "max": 1.0,
+        "mid_range": 0.8,
+        "min": -0.9975338749761837,
+        "min_range": 0.6,
+        "reverse": false,
+        "stabilized": false
+      }
+    },
+    "0626be381934459a98eac9f4563c4738": {
+      "model_name": "LinearScaleModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.5",
+      "state": {
+        "_model_module": "bqplot",
+        "_model_module_version": "^0.5",
+        "_model_name": "LinearScaleModel",
+        "_view_count": null,
+        "_view_module": "bqplot",
+        "_view_module_version": "^0.5",
+        "_view_name": "LinearScale",
+        "allow_padding": true,
+        "max": 1.0,
+        "mid_range": 0.8,
+        "min": -0.998962511668589,
+        "min_range": 0.6,
+        "reverse": false,
+        "stabilized": false
+      }
+    },
+    "ddef8f7e1aec461ba7c39d3d30599a3c": {
+      "model_name": "LinearScaleModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.5",
+      "state": {
+        "_model_module": "bqplot",
+        "_model_module_version": "^0.5",
+        "_model_name": "LinearScaleModel",
+        "_view_count": null,
+        "_view_module": "bqplot",
+        "_view_module_version": "^0.5",
+        "_view_name": "LinearScale",
+        "allow_padding": true,
+        "max": 1.0,
+        "mid_range": 0.8,
+        "min": -0.9980200121472278,
+        "min_range": 0.6,
+        "reverse": false,
+        "stabilized": false
+      }
+    },
+    "c6c19758afcf41d7a95dfa0e270984ce": {
+      "model_name": "ScatterModel",
+      "model_module": "ipyvolume",
+      "model_module_version": "~0.6.0-alpha.10",
+      "state": {
+        "_model_module": "ipyvolume",
+        "_model_module_version": "~0.6.0-alpha.10",
+        "_model_name": "ScatterModel",
+        "_view_count": null,
+        "_view_module": "ipyvolume",
+        "_view_module_version": "~0.6.0-alpha.10",
+        "_view_name": "ScatterView",
+        "aux": null,
+        "aux_scale": null,
+        "cast_shadow": true,
+        "clicked": null,
+        "clicked_index": null,
+        "color": "#405acb",
+        "color_scale": null,
+        "color_selected": "white",
+        "connected": false,
+        "description": "Scatter 0",
+        "description_color": "#405acb",
+        "geo": "sphere",
+        "geo_matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "hovered": null,
+        "hovered_index": null,
+        "icon": "mdi-chart-bubble",
+        "line_material": "IPY_MODEL_2322acba4e7647ad8df8efd4be7a208b",
+        "material": "IPY_MODEL_1f8b46bfec42401d8f4cfb29c19f7c61",
+        "popup": null,
+        "receive_shadow": true,
+        "selected": null,
+        "sequence_index": 0,
+        "shader_snippets": {
+          "size": "\n"
+        },
+        "size": 2.5,
+        "size_selected": 2.6,
+        "size_x_scale": null,
+        "size_y_scale": null,
+        "size_z_scale": null,
+        "texture": null,
+        "visible": true,
+        "vx": null,
+        "vy": null,
+        "vz": null,
+        "x": [
+          {
+            "dtype": "float32",
+            "shape": [
+              1000
+            ]
+          }
+        ],
+        "y": [
+          {
+            "dtype": "float32",
+            "shape": [
+              1000
+            ]
+          }
+        ],
+        "z": [
+          {
+            "dtype": "float32",
+            "shape": [
+              1000
+            ]
+          }
+        ]
+      },
+      "buffers": [
+        {
+          "encoding": "base64",
+          "path": [
+            "x",
+            0,
+            "data"
+          ],
+          "data": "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"
+        },
+        {
+          "encoding": "base64",
+          "path": [
+            "y",
+            0,
+            "data"
+          ],
+          "data": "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"
+        },
+        {
+          "encoding": "base64",
+          "path": [
+            "z",
+            0,
+            "data"
+          ],
+          "data": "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"
+        }
+      ]
+    },
+    "2322acba4e7647ad8df8efd4be7a208b": {
+      "model_name": "ShaderMaterialModel",
+      "model_module": "jupyter-threejs",
+      "model_module_version": "^2.4.1",
+      "state": {
+        "_model_module": "jupyter-threejs",
+        "_model_module_version": "^2.4.1",
+        "_model_name": "ShaderMaterialModel",
+        "_view_count": null,
+        "_view_module": null,
+        "_view_module_version": "",
+        "_view_name": null,
+        "alphaTest": 0.0,
+        "blendDst": "OneMinusSrcAlphaFactor",
+        "blendDstAlpha": 0.0,
+        "blendEquation": "AddEquation",
+        "blendEquationAlpha": 0.0,
+        "blendSrc": "SrcAlphaFactor",
+        "blendSrcAlpha": 0.0,
+        "blending": "NormalBlending",
+        "clipIntersection": false,
+        "clipShadows": false,
+        "clipping": false,
+        "clippingPlanes": [],
+        "colorWrite": true,
+        "defines": null,
+        "depthFunc": "LessEqualDepth",
+        "depthTest": true,
+        "depthWrite": true,
+        "dithering": false,
+        "extensions": {},
+        "flatShading": false,
+        "fog": false,
+        "fragmentShader": "",
+        "lights": false,
+        "linewidth": 1.0,
+        "morphNormals": false,
+        "morphTargets": false,
+        "name": "",
+        "opacity": 1.0,
+        "overdraw": 0.0,
+        "polygonOffset": false,
+        "polygonOffsetFactor": 0.0,
+        "polygonOffsetUnits": 0.0,
+        "precision": null,
+        "premultipliedAlpha": false,
+        "shadowSide": null,
+        "side": "FrontSide",
+        "skinning": false,
+        "transparent": false,
+        "type": "ShaderMaterial",
+        "uniforms": {},
+        "uniformsNeedUpdate": false,
+        "vertexColors": "NoColors",
+        "vertexShader": "",
+        "visible": true,
+        "wireframe": false,
+        "wireframeLinewidth": 1.0
+      }
+    },
+    "1f8b46bfec42401d8f4cfb29c19f7c61": {
+      "model_name": "ShaderMaterialModel",
+      "model_module": "jupyter-threejs",
+      "model_module_version": "^2.4.1",
+      "state": {
+        "_model_module": "jupyter-threejs",
+        "_model_module_version": "^2.4.1",
+        "_model_name": "ShaderMaterialModel",
+        "_view_count": null,
+        "_view_module": null,
+        "_view_module_version": "",
+        "_view_name": null,
+        "alphaTest": 0.0,
+        "blendDst": "OneMinusSrcAlphaFactor",
+        "blendDstAlpha": 0.0,
+        "blendEquation": "AddEquation",
+        "blendEquationAlpha": 0.0,
+        "blendSrc": "SrcAlphaFactor",
+        "blendSrcAlpha": 0.0,
+        "blending": "NormalBlending",
+        "clipIntersection": false,
+        "clipShadows": false,
+        "clipping": false,
+        "clippingPlanes": [],
+        "colorWrite": true,
+        "defines": null,
+        "depthFunc": "LessEqualDepth",
+        "depthTest": true,
+        "depthWrite": true,
+        "dithering": false,
+        "extensions": {},
+        "flatShading": false,
+        "fog": false,
+        "fragmentShader": "",
+        "lights": false,
+        "linewidth": 1.0,
+        "morphNormals": false,
+        "morphTargets": false,
+        "name": "",
+        "opacity": 1.0,
+        "overdraw": 0.0,
+        "polygonOffset": false,
+        "polygonOffsetFactor": 0.0,
+        "polygonOffsetUnits": 0.0,
+        "precision": null,
+        "premultipliedAlpha": false,
+        "shadowSide": null,
+        "side": "FrontSide",
+        "skinning": false,
+        "transparent": false,
+        "type": "ShaderMaterial",
+        "uniforms": {},
+        "uniformsNeedUpdate": false,
+        "vertexColors": "NoColors",
+        "vertexShader": "",
+        "visible": true,
+        "wireframe": false,
+        "wireframeLinewidth": 1.0
+      }
+    },
+    "a2e352e38b6441e4952490f970660e1a": {
+      "model_name": "SceneModel",
+      "model_module": "jupyter-threejs",
+      "model_module_version": "^2.4.1",
+      "state": {
+        "_model_module": "jupyter-threejs",
+        "_model_module_version": "^2.4.1",
+        "_model_name": "SceneModel",
+        "_view_count": null,
+        "_view_module": null,
+        "_view_module_version": "",
+        "_view_name": null,
+        "autoUpdate": true,
+        "background": null,
+        "castShadow": false,
+        "children": [],
+        "fog": null,
+        "frustumCulled": true,
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "matrixAutoUpdate": true,
+        "matrixWorld": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "matrixWorldNeedsUpdate": false,
+        "modelViewMatrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "name": "",
+        "normalMatrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "overrideMaterial": null,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "receiveShadow": false,
+        "renderOrder": 0,
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          "XYZ"
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "Scene",
+        "up": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "visible": true
+      }
+    },
+    "cff9487adc65420690271c2c049dd0e6": {
+      "model_name": "VuetifyTemplateModel",
+      "model_module": "jupyter-vuetify",
+      "model_module_version": "^1.11.3",
+      "state": {
+        "_component_instances": [],
+        "_dom_classes": [],
+        "_jupyter_vue": "IPY_MODEL_03cc4319134a40cbad8edce97fa17dd5",
+        "_model_module": "jupyter-vuetify",
+        "_model_module_version": "^1.11.3",
+        "_model_name": "VuetifyTemplateModel",
+        "_view_count": null,
+        "_view_module": "jupyter-vuetify",
+        "_view_module_version": "^1.11.3",
+        "_view_name": "VuetifyView",
+        "components": null,
+        "css": null,
+        "data": null,
+        "events": [],
+        "figure": "IPY_MODEL_5f48df48968c4139904c62c5e4a9acbd",
+        "layout": null,
+        "methods": null,
+        "models": {
+          "figure": {
+            "scatters": [],
+            "meshes": [],
+            "volumes": []
+          }
+        },
+        "scoped": null,
+        "scoped_css_support": false,
+        "template": "IPY_MODEL_c417efac71d2443e8d396870d58fdfa3"
+      }
+    },
+    "c417efac71d2443e8d396870d58fdfa3": {
+      "model_name": "TemplateModel",
+      "model_module": "jupyter-vue",
+      "model_module_version": "^1.14.1",
+      "state": {
+        "_model_module": "jupyter-vue",
+        "_model_module_version": "^1.14.1",
+        "_model_name": "TemplateModel",
+        "_view_count": null,
+        "_view_module": null,
+        "_view_module_version": "",
+        "_view_name": null,
+        "esm_export": null,
+        "esm_module": null,
+        "template": "<template>\n    <div style=\"padding: 5px;\">\n        <div v-for=\"(mark, index) in marks\" :key=\"index\">\n            <v-checkbox hide-details dense style=\"margin-top: 0px; padding-top 0px\"\n                v-model=\"mark.visible\"\n                off-icon=\"mdi-eye-off\"\n                :on-icon=\"mark.icon\"\n                :color=\"mark.description_color\"\n                :background-color=\"mark.hovered ? '#ccc' : 'unset'\"\n                :label=\"mark.description\"></v-checkbox>\n        </div>\n    </div>\n</template>\n<style id=\"fruit-selector-style-file\">\n    .fruit-selector-file td {\n        border: 1px solid #999;\n        padding: 5px 10px ;\n    }\n    .fruit-selector-file {\n        border-collapse: collapse;\n    }\n    .fruit-selector-file td.selected {\n        width: 50px;\n    }\n    .ipv-main-container {\n        background-color: white;\n    }\n    .ipv-main-container:fullscreen {\n        display: flex;\n        justify-content: center;\n        align-items: center;\n        align-items: center;\n    }\n</style>\n\u003cscript>\n    module.exports = {\n        mounted() {\n            (async () => {\n                const figureWidgetModel = await this.viewCtx.getModelById(this.figure.substr(10));\n                console.log('figure', figureWidgetModel);\n                this.$set(this.models, 'figure', this.bbproxy(figureWidgetModel, [\"stereo\"], {\n                    \"scatters\": [\"visible\", \"description\", \"icon\", \"description_color\", \"hovered\"],\n                    \"meshes\": [\"visible\", \"description\", \"icon\", \"description_color\", \"hovered\"],\n                    \"volumes\": [\"visible\", \"description\", \"icon\", \"description_color\", \"hovered\"],\n                }));\n            })();\n        },\n        computed: {\n            marks() {\n                return [...this.models.figure.scatters, ...this.models.figure.meshes, ...this.models.figure.volumes]\n            },\n            // anyhover() {\n            //     if(this.models.scatters) {\n\n            //     }\n            //     return this.models.scatters && !this.models.scatters.every((s) => !s.hovered)\n            // }\n        },\n        methods: {\n            bbproxy(model, attrs, widgetAttrs) {\n                const proxy = {}\n\n                attrs.forEach((attr) => {\n                    console.log('setting', attr)\n                    let valueCopy = model.get(attr);\n                    model.on('change:' + attr, (_widget, value) => {\n                        proxy[attr] = value\n                    })\n                    Object.defineProperty(proxy, attr, {\n                        enumerable: true,\n                        configurable: true,                            \n                        get: () => {\n                            return valueCopy;\n                        },\n                        set: (value) => {\n                            valueCopy = value;\n                            model.set(attr, value);\n                            model.save_changes();\n                        },\n                    });\n                })\n                if(widgetAttrs) {\n                    Object.keys(widgetAttrs).forEach((attr) => {\n                        console.log('setting list', attr)\n                        let listValue = model.get(attr);\n                        let listValueProxy = [];\n                        if(listValue) {\n                            listValueProxy = listValue.map((k) => this.bbproxy(k, widgetAttrs[attr]));\n                        }\n                        model.on('change:' + attr, (_widget, value) => {\n                            console.log('changed list', attr, value)\n                            if(value) {\n                                proxy[attr] = value.map((k) => this.bbproxy(k, widgetAttrs[attr]))\n                            } else {\n                                proxy[attr] = null;\n                            }\n                        });\n\n                        Object.defineProperty(proxy, attr, {\n                            enumerable: true,\n                            configurable: true,                            \n                            get: () => {\n                                return listValueProxy;\n                            },\n                            set: (value) => {\n                                listValueProxy = value;\n                                console.log('ignore propagating set')\n                            },\n                        });\n                    })\n                }\n\n                return proxy;\n            },\n        }\n    }\n\n\u003c/script>\n",
+        "template_url": null
+      }
+    },
+    "8a54b2f647294009adae1a15af5d3f4a": {
+      "model_name": "TemplateModel",
+      "model_module": "jupyter-vue",
+      "model_module_version": "^1.14.1",
+      "state": {
+        "_model_module": "jupyter-vue",
+        "_model_module_version": "^1.14.1",
+        "_model_name": "TemplateModel",
+        "_view_count": null,
+        "_view_module": null,
+        "_view_module_version": "",
+        "_view_name": null,
+        "esm_export": null,
+        "esm_module": null,
+        "template": "<template>\n    <div class=\"ipyvolume-container-root\">\n        <jupyter-widget ref=\"figure\" :widget=\"figure\"></jupyter-widget>\n        <div class=ipyvolume-container-controls>\n            <v-expansion-panels accordion multiple v-model=\"panels\" flat>\n                <v-expansion-panel>\n                    <v-expansion-panel-header>Legend</v-expansion-panel-header>\n                    <v-expansion-panel-content>\n                        <jupyter-widget ref=\"legend\" :widget=\"legend\"></jupyter-widget>\n                    </v-expansion-panel-content>\n                </v-expansion-panel>\n                <v-expansion-panel>\n                    <v-expansion-panel-header>Misc</v-expansion-panel-header>\n                    <v-expansion-panel-content>\n                        <jupyter-widget v-for=\"child in children\" :key=\"child\" :widget=\"child\"></jupyter-widget>\n                    </v-expansion-panel-content>\n                </v-expansion-panel>\n                <v-expansion-panel>\n                    <v-expansion-panel-header>Debug</v-expansion-panel-header>\n                    <v-expansion-panel-content>\n                        <p>Show render pass:</p>\n                        <v-btn-toggle v-model=\"models.figure.show\" tile group>\n                            <v-btn value=\"render\">Render</v-btn>\n                            <v-btn value=\"front\">Front</v-btn>\n                            <v-btn value=\"back\">Back</v-btn>\n                            <v-btn value=\"id\">ID</v-btn>\n                            <v-btn value=\"coordinate\">Coordinate</v-btn>\n                        </v-btn-toggle>\n                    </v-expansion-panel-content>\n                </v-expansion-panel>\n            </v-expansion-panels>\n            <div v-if=\"ar_supported\">\n                <v-btn @click=\"startAR\" outlined>\n                    <v-icon left>mdi-glasses</v-icon>\n                    start ar\n                </v-btn>\n            </div>\n        </div>\n    </div>\n</template>\n<style id=\"ipyvolume-container\">\n    .ipyvolume-container-root {\n        display: flex;\n    }\n    .ipyvolume-container-controls {\n        display: flex;\n        flex-direction: column;\n    }\n</style>\n\n\u003cscript>\n    module.exports = {\n        async created() {\n            console.log('created', this.$refs)\n            if ('xr' in navigator) {\n                const supported = await navigator.xr.isSessionSupported('immersive-ar')\n                this.ar_supported = supported;\n            }\n        },\n        mounted() {\n            const figureComponent = this.$refs.figure;\n            (async () => {\n                const figure = await this.figureModel;\n                function bbproxy(model, attrs, widgetAttrs) {\n                    const proxy = {}\n\n                    attrs.forEach((attr) => {\n                        console.log('setting', attr)\n                        let valueCopy = model.get(attr);\n                        model.on('change:' + attr, (_widget, value) => {\n                            proxy[attr] = value\n                        })\n                        Object.defineProperty(proxy, attr, {\n                            enumerable: true,\n                            configurable: true,\n                            get: () => {\n                                return valueCopy;\n                            },\n                            set: (value) => {\n                                valueCopy = value;\n                                model.set(attr, value);\n                                model.save_changes();\n                            },\n                        });\n                    })\n                    if(widgetAttrs) {\n                        Object.keys(widgetAttrs).forEach((attr) => {\n                            console.log('setting list', attr)\n                            let listValue = model.get(attr);\n                            let listValueProxy = [];\n                            if(listValue) {\n                                listValueProxy = listValue.map((k) => bbproxy(k, widgetAttrs[attr]));\n                            }\n                            proxy[attr] = listValueProxy;\n                            model.on('change:' + attr, (_widget, value) => {\n                                console.log('changed list', attr, value)\n                                if(value) {\n                                    proxy[attr] = value.map((k) => bbproxy(k, widgetAttrs[attr]))\n                                } else {\n                                    proxy[attr] = null;\n                                }\n                            });\n                            Object.defineProperty(proxy, attr, {\n                                enumerable: true,\n                                configurable: true,\n                                get: () => {\n                                    return listValueProxy;\n                                },\n                                set: (value) => {\n                                    listValueProxy = value;\n                                    console.log('ignore propagating set')\n                                },\n                            });\n                        })\n                    }\n\n                    return proxy;\n                }\n                this.$set(this.models, 'figure', bbproxy(figure, [\"show\"]));\n            })();\n        },\n        computed: {\n            figureModel() {\n                return this.viewCtx.getModelById(this.figure.substr(10))\n            }\n        },\n        methods: {\n            getFigureModel() {\n                return\n            },\n            async startAR() {\n                (await this.figureModel).set('start_ar', true);\n            }\n        }\n    }\n\n\u003c/script>\n",
+        "template_url": null
+      }
+    }
+  }
+}
+</script>
+<script type="application/vnd.jupyter.widget-view+json">
+{"version_major": 2, "version_minor": 0, "model_id": "5e734ba2035b4112aa651297b9613d66"}
+</script>
+
+</main>
+</body>
+</html>
